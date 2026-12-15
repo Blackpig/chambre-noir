@@ -62,6 +62,9 @@ class TestCase extends Orchestra
 
         // Testbench's loadMigrationsFrom() migrates outside RefreshDatabase's transaction and
         // deadlocks MySQL on metadata locks, so fixtures go straight onto the migrator.
-        $app->afterResolving('migrator', fn (Migrator $migrator) => $migrator->path(__DIR__ . '/Fixtures/migrations'));
+        $app->afterResolving('migrator', function (Migrator $migrator): void {
+            $migrator->path(__DIR__ . '/Fixtures/migrations');
+            $migrator->path(__DIR__ . '/../database/migrations');
+        });
     }
 }

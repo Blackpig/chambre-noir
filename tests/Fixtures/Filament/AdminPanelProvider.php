@@ -25,7 +25,7 @@ class AdminPanelProvider extends PanelProvider
             ->id('admin')
             ->path('admin')
             ->login()
-            ->plugin(ChambreNoirPlugin::make())
+            ->plugin(ChambreNoirPlugin::make()->withGalleries())
             ->middleware([
                 EncryptCookies::class,
                 AddQueuedCookiesToResponse::class,

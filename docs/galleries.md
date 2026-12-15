@@ -12,12 +12,24 @@ The Gallery system adds three tables (`galleries`, `gallery_images`, `galleryabl
 
 ## Setup
 
-### Publish and Run Migrations
+### Install
+
+Galleries are opt-in. They need Truchement for translatable titles and captions:
 
 ```bash
-php artisan vendor:publish --tag=chambre-noir-migrations
-php artisan migrate
+composer require blackpig-creatif/truchement
+php artisan chambre-noir:install-galleries
 ```
+
+The command publishes and runs the gallery migrations (`--no-migrate` publishes only). It does nothing if the tables already exist, and the migrations themselves skip tables that exist, so it is safe on a project that already ran them.
+
+### Enable on the Panel
+
+```php
+->plugin(ChambreNoirPlugin::make()->withGalleries())
+```
+
+This registers the Gallery resource, its navigation item and the Atelier block. `withGalleries()` accepts a boolean, so it can be conditional, and throws if Truchement is missing.
 
 ### Add the Relationship
 
@@ -178,7 +190,7 @@ $image->getMediaUrl('image', 'original')
 
 ## Atelier Block
 
-If [Atelier](https://github.com/blackpig-creatif/atelier) is installed, `GalleriesBlock` is registered automatically via the service provider. No configuration required.
+If [Atelier](https://github.com/blackpig-creatif/atelier) is installed, `GalleriesBlock` is registered automatically when the panel uses `->withGalleries()`.
 
 ### Block Schema
 

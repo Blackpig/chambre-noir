@@ -11,7 +11,7 @@ ChambreNoir extends Filament's `FileUpload` with automatic image conversions on 
 - PHP 8.4+
 - Laravel 12 / 13
 - FilamentPHP 5.12+
-- [Truchement](https://github.com/Blackpig/truchement) 1.x for gallery titles and captions (installed automatically)
+- [Truchement](https://github.com/Blackpig/truchement) 1.x, only if you use the optional gallery system
 - Imagick PHP extension
 - Intervention Image 3.x
 
@@ -380,14 +380,22 @@ $model->hasAttribution('image')      // bool
 
 ChambreNoir ships a full gallery management system built on top of three additional tables. Galleries are managed through a dedicated Filament resource, attached to any Eloquent model via a polymorphic pivot, and rendered on the frontend via either raw Blade helpers or the included Atelier block.
 
-### Migrations
+Galleries are opt-in. Nothing gallery-related is installed until you ask for it.
+
+### Install
 
 ```bash
-php artisan vendor:publish --tag=chambre-noir-migrations
-php artisan migrate
+composer require blackpig-creatif/truchement
+php artisan chambre-noir:install-galleries
 ```
 
-This creates `galleries`, `gallery_images`, and `galleryables` tables.
+The command publishes and runs the migrations, creating the `galleries`, `gallery_images`, and `galleryables` tables. Then enable the resource and navigation item on the panel:
+
+```php
+->plugin(ChambreNoirPlugin::make()->withGalleries())
+```
+
+`withGalleries()` throws a clear exception if Truchement is not installed. Pass `--no-migrate` to the install command to publish the migrations without running them.
 
 ### Add the Relationship to Your Model
 
@@ -442,7 +450,7 @@ GalleryPickerField::make('galleries')
 
 ### Atelier Block
 
-If [Atelier](https://github.com/blackpig-creatif/atelier) is installed, a `GalleriesBlock` is registered automatically. It supports grid and carousel display, combined or tabbed multi-gallery modes, and an optional lightbox — all driven by Alpine.js with no additional dependencies.
+If [Atelier](https://github.com/blackpig-creatif/atelier) is installed, a `GalleriesBlock` is registered automatically when the panel uses `withGalleries()`. It supports grid and carousel display, combined or tabbed multi-gallery modes, and an optional lightbox — all driven by Alpine.js with no additional dependencies.
 
 See [Gallery System](docs/galleries.md) for the full reference.
 

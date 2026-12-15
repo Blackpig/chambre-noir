@@ -4,13 +4,25 @@ All notable changes to this project will be documented in this file.
 
 ## Unreleased (3.0.0)
 
+### Upgrading: galleries are now opt-in
+
+- Add `->withGalleries()` to `ChambreNoirPlugin::make()` in each panel that should show the Gallery resource and its navigation item. Without it the resource and the Atelier `GalleriesBlock` are no longer registered.
+- The gallery migrations no longer run automatically. Existing projects that already migrated need do nothing else. New projects run `php artisan chambre-noir:install-galleries`.
+- `blackpig-creatif/truchement` is now a `suggest`, not a requirement. Projects using galleries must require it themselves.
+
+### Added
+
+- `ChambreNoirPlugin::withGalleries()` and `chambre-noir:install-galleries`.
+
 ### Changed
+
+- The gallery create migrations skip tables that already exist, so publishing them on a project that already migrated is harmless.
 
 - Gallery titles and image captions use Truchement in place of spatie/laravel-translatable. Every locale in `truchement.locales` gets an input, so the gallery and caption forms no longer rebuild titles and captions as `en` and `fr` only, which wiped any other locale (such as `nl`) on every save. Stored data is unchanged, so no migration is needed.
 - `$gallery->title` and `$image->caption` now return a `Truchement\Localised` value instead of a string. Use `->in()` for the current locale, or cast to string. `getTranslation()` no longer exists on these models.
 - The gallery slug is generated from the default locale title, whichever locale is being edited.
 - The gallery table searches and sorts by the current locale title. `GalleryPickerField` labels, orders and searches by it too, case- and accent-insensitively on MySQL.
-- Requires PHP 8.4 and `blackpig-creatif/truchement` ^1.0. `spatie/laravel-translatable` is no longer required.
+- Requires PHP 8.4. Galleries need `blackpig-creatif/truchement` ^1.0. `spatie/laravel-translatable` is no longer required.
 
 ### Fixed
 
