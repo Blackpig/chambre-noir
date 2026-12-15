@@ -3,16 +3,15 @@
 namespace BlackpigCreatif\ChambreNoir\Models;
 
 use BlackpigCreatif\ChambreNoir\Jobs\CleanupGalleryImages;
+use BlackpigCreatif\Truchement\Casts\AsLocalised;
+use BlackpigCreatif\Truchement\Locales;
 use Filament\Facades\Filament;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Str;
-use Spatie\Translatable\HasTranslations;
 
 class Gallery extends Model
 {
-    use HasTranslations;
-
     protected $fillable = [
         'title',
         'slug',
@@ -22,10 +21,8 @@ class Gallery extends Model
         'is_active',
     ];
 
-    /** @var array<int, string> */
-    public array $translatable = ['title'];
-
     protected $casts = [
+        'title' => AsLocalised::class,
         'is_active' => 'boolean',
     ];
 
@@ -53,7 +50,7 @@ class Gallery extends Model
         });
 
         static::creating(function (Gallery $gallery): void {
-            $gallery->slug ??= Str::slug((string) ($gallery->getTranslation('title', 'en', false) ?: $gallery->getTranslation('title', 'fr', false)));
+            $gallery->slug ??= Str::slug((string) $gallery->title->in(Locales::default()));
 
             try {
                 $gallery->panel ??= Filament::getCurrentPanel()?->getId();

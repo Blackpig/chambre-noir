@@ -9,7 +9,7 @@ use Illuminate\Database\Eloquent\Builder;
 
 class GalleryPickerField extends Select
 {
-    protected bool|Closure $includeUnpublished = false;
+    protected bool | Closure $includeUnpublished = false;
 
     protected ?string $conversionFilter = null;
 
@@ -28,31 +28,32 @@ class GalleryPickerField extends Select
                 $query->where('conversion', $this->conversionFilter);
             }
 
-            return $query;
+            return $query->orderByLocalised('title');
         });
 
-        $this->getOptionLabelUsing(function (?string $value): ?string {
-            if ($value === null) {
-                return null;
-            }
-
-            $gallery = Gallery::find($value);
-
-            if ($gallery === null) {
-                return null;
-            }
-
-            $conversionLabel = $gallery->conversion
-                ? config("chambre-noir.conversions.{$gallery->conversion}.label", $gallery->conversion)
-                : null;
-
-            return $conversionLabel
-                ? "{$gallery->title} ({$conversionLabel})"
-                : $gallery->title;
-        });
+        // Filament would pluck the stored locale map as the label.
+        $this->getOptionLabelFromRecordUsing(fn (Gallery $gallery): string => static::labelFor($gallery));
     }
 
-    public function unpublished(bool|Closure $value = true): static
+    // Filament searches the raw JSON column, which matches every locale and is case-sensitive on MySQL.
+    #[\Override]
+    public function applySearchConstraint(Builder $query, string $search): Builder
+    {
+        return $query->whereLocalisedLike($query->qualifyColumn('title'), $search);
+    }
+
+    protected static function labelFor(Gallery $gallery): string
+    {
+        $title = (string) $gallery->title->in();
+
+        $conversionLabel = $gallery->conversion
+            ? config("chambre-noir.conversions.{$gallery->conversion}.label", $gallery->conversion)
+            : null;
+
+        return $conversionLabel ? "{$title} ({$conversionLabel})" : $title;
+    }
+
+    public function unpublished(bool | Closure $value = true): static
     {
         $this->includeUnpublished = $value;
 

@@ -124,7 +124,7 @@ class GalleriesBlock extends BaseBlock
                     if (! empty($images)) {
                         $galleriesData[] = [
                             'id'     => $gallery->id,
-                            'title'  => $gallery->title,
+                            'title'  => $gallery->title->in(),
                             'images' => $images,
                         ];
                     }
@@ -173,7 +173,7 @@ class GalleriesBlock extends BaseBlock
             $result[] = array_merge($urls, [
                 'display'  => $displayUrl,
                 'lightbox' => $lightboxUrl,
-                'caption'  => $image->caption,
+                'caption'  => $image->caption->in(),
             ]);
         }
 
@@ -182,7 +182,8 @@ class GalleriesBlock extends BaseBlock
 
     protected static function galleryOptions(): array
     {
-        return Gallery::orderBy('title')
+        return Gallery::query()
+            ->orderByLocalised('title')
             ->get()
             ->mapWithKeys(function (Gallery $gallery): array {
                 $label = $gallery->is_active

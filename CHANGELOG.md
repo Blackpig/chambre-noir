@@ -2,6 +2,20 @@
 
 All notable changes to this project will be documented in this file.
 
+## Unreleased (3.0.0)
+
+### Changed
+
+- Gallery titles and image captions use Truchement in place of spatie/laravel-translatable. Every locale in `truchement.locales` gets an input, so the gallery and caption forms no longer rebuild titles and captions as `en` and `fr` only, which wiped any other locale (such as `nl`) on every save. Stored data is unchanged, so no migration is needed.
+- `$gallery->title` and `$image->caption` now return a `Truchement\Localised` value instead of a string. Use `->in()` for the current locale, or cast to string. `getTranslation()` no longer exists on these models.
+- The gallery slug is generated from the default locale title, whichever locale is being edited.
+- The gallery table searches and sorts by the current locale title. `GalleryPickerField` labels, orders and searches by it too, case- and accent-insensitively on MySQL.
+- Requires PHP 8.4 and `blackpig-creatif/truchement` ^1.0. `spatie/laravel-translatable` is no longer required.
+
+### Fixed
+
+- `GalleryPickerField` options and search results did not resolve the title to the current locale, and search matched the stored JSON of every locale.
+
 ## v2.2.4 (2026-11-27)
 
 ### Fixed

@@ -8,9 +8,10 @@ ChambreNoir extends Filament's `FileUpload` with automatic image conversions on 
 
 ## Requirements
 
-- PHP 8.2+
-- Laravel 11+ / 12+
+- PHP 8.4+
+- Laravel 12 / 13
 - FilamentPHP 5.12+
+- [Truchement](https://github.com/Blackpig/truchement) 1.x for gallery titles and captions (installed automatically)
 - Imagick PHP extension
 - Intervention Image 3.x
 
@@ -434,7 +435,7 @@ GalleryPickerField::make('galleries')
 ```blade
 @foreach($page->galleries as $gallery)
     @foreach($gallery->images as $image)
-        {!! $image->getPicture('image', ['alt' => $image->caption ?? '']) !!}
+        {!! $image->getPicture('image', ['alt' => $image->caption->in()]) !!}
     @endforeach
 @endforeach
 ```

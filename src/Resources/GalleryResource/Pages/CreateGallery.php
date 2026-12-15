@@ -3,18 +3,17 @@
 namespace BlackpigCreatif\ChambreNoir\Resources\GalleryResource\Pages;
 
 use BlackpigCreatif\ChambreNoir\Resources\GalleryResource;
+use BlackpigCreatif\Truchement\Filament\PageLocaleSwitcher;
 use Filament\Resources\Pages\CreateRecord;
 
 class CreateGallery extends CreateRecord
 {
     protected static string $resource = GalleryResource::class;
 
-    protected function mutateFormDataBeforeCreate(array $data): array
+    protected function getHeaderActions(): array
     {
-        $data['title'] = ['en' => $data['title_en'] ?? '', 'fr' => $data['title_fr'] ?? ''];
-
-        unset($data['title_en'], $data['title_fr']);
-
-        return $data;
+        return [
+            PageLocaleSwitcher::make(),
+        ];
     }
 }
