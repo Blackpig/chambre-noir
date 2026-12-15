@@ -48,13 +48,22 @@ The relationship name passed to `GalleryPickerField::make()` must match. A field
 
 | Field | Notes |
 |-------|-------|
-| `title` | Required. Auto-generates the `slug` on create. |
+| `title` | Translatable. Required in the default locale. Auto-generates the `slug` from the default locale title. |
 | `slug` | URL-safe identifier, also used as the upload directory (`galleries/{slug}/`). |
 | `description` | Optional. Not displayed in the resource list. |
 | `conversion` | Optional. Binds the gallery to a specific conversion preset key from `config('chambre-noir.conversions')`. Used by `GalleryPickerField::conversion()` for filtering. |
 | `is_active` | Defaults to `false`. Inactive galleries are hidden from `GalleryPickerField` by default. |
 
-Images are managed through a `GalleryImagesRelationManager` on the edit page. Each image record has a `caption` field and can be reordered by dragging.
+Images are managed through a `GalleryImagesRelationManager` on the edit page. Each image record has a translatable `caption` field and can be reordered by dragging.
+
+### Translations
+
+Gallery titles and image captions use [Truchement](https://github.com/Blackpig/truchement). They are stored as `{"en": "...", "fr": "..."}` and every locale in `config('truchement.locales')` gets an input. Both attributes read as a `Localised` value:
+
+```php
+$gallery->title->in();                       // current locale, falling back to the default
+$image->caption->in('nl', fallback: false);
+```
 
 ### Gallery-level Conversion Preset
 
@@ -139,12 +148,12 @@ The queued job (`CleanupGalleryImages`) runs via whatever `QUEUE_CONNECTION` is 
 
 ```blade
 @foreach($page->galleries as $gallery)
-    <h2>{{ $gallery->title }}</h2>
+    <h2>{{ $gallery->title->in() }}</h2>
 
     <div class="grid grid-cols-3 gap-4">
         @foreach($gallery->images as $image)
             {!! $image->getPicture('image', [
-                'alt'     => $image->caption ?? $gallery->title,
+                'alt'     => $image->caption->in() ?: $gallery->title->in(),
                 'loading' => 'lazy',
                 'class'   => 'w-full aspect-square object-cover',
             ]) !!}

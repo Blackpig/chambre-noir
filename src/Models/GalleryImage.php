@@ -4,14 +4,13 @@ namespace BlackpigCreatif\ChambreNoir\Models;
 
 use BlackpigCreatif\ChambreNoir\Concerns\HasRetouchMedia;
 use BlackpigCreatif\ChambreNoir\Services\ImageCleanupService;
+use BlackpigCreatif\Truchement\Casts\AsLocalised;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
-use Spatie\Translatable\HasTranslations;
 
 class GalleryImage extends Model
 {
     use HasRetouchMedia;
-    use HasTranslations;
 
     protected $fillable = [
         'gallery_id',
@@ -20,11 +19,9 @@ class GalleryImage extends Model
         'sort_order',
     ];
 
-    /** @var array<int, string> */
-    public array $translatable = ['caption'];
-
     protected $casts = [
         'image' => 'array',
+        'caption' => AsLocalised::class,
     ];
 
     protected static function booted(): void
