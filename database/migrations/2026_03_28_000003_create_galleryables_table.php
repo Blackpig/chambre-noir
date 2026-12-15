@@ -8,6 +8,10 @@ return new class extends Migration
 {
     public function up(): void
     {
+        if (Schema::hasTable('galleryables')) {
+            return;
+        }
+
         Schema::create('galleryables', function (Blueprint $table): void {
             $table->foreignId('gallery_id')->constrained()->cascadeOnDelete();
             $table->morphs('galleryable');

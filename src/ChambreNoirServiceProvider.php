@@ -2,6 +2,7 @@
 
 namespace BlackpigCreatif\ChambreNoir;
 
+use BlackpigCreatif\ChambreNoir\Commands\InstallChambreNoirGalleries;
 use BlackpigCreatif\ChambreNoir\Commands\MakeChambreNoirConversion;
 use BlackpigCreatif\ChambreNoir\Commands\RegenerateChambreNoirImages;
 use BlackpigCreatif\ChambreNoir\Commands\Support\BlockImageDiscoverer;
@@ -22,29 +23,18 @@ class ChambreNoirServiceProvider extends PackageServiceProvider
             ->name(static::$name)
             ->hasConfigFile()
             ->hasViews()
+            // Gallery migrations are publish-only: chambre-noir:install-galleries publishes and runs them.
             ->hasMigrations([
                 '2026_03_28_000001_create_galleries_table',
                 '2026_03_28_000002_create_gallery_images_table',
                 '2026_03_28_000003_create_galleryables_table',
                 '2026_05_26_000001_make_gallery_titles_translatable',
             ])
-            ->runsMigrations()
             ->hasCommands([
+                InstallChambreNoirGalleries::class,
                 MakeChambreNoirConversion::class,
                 RegenerateChambreNoirImages::class,
             ]);
-    }
-
-    public function packageBooted(): void
-    {
-        if (class_exists(\BlackpigCreatif\Atelier\AtelierServiceProvider::class)) {
-            config([
-                'atelier.blocks' => array_merge(
-                    config('atelier.blocks', []),
-                    [\BlackpigCreatif\ChambreNoir\Atelier\GalleriesBlock::class],
-                ),
-            ]);
-        }
     }
 
     public function packageRegistered(): void

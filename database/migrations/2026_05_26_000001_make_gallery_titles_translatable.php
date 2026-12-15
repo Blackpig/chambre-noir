@@ -9,6 +9,10 @@ return new class extends Migration
 {
     public function up(): void
     {
+        if (! Schema::hasTable('galleries') || ! Schema::hasTable('gallery_images')) {
+            return;
+        }
+
         // Wrap existing plain-string values in {"en": "..."} before changing column type.
         DB::statement('UPDATE galleries SET title = JSON_OBJECT("en", title) WHERE JSON_VALID(title) = 0');
         DB::statement('UPDATE gallery_images SET caption = JSON_OBJECT("en", caption) WHERE caption IS NOT NULL AND JSON_VALID(caption) = 0');

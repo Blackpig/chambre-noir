@@ -8,6 +8,10 @@ return new class extends Migration
 {
     public function up(): void
     {
+        if (Schema::hasTable('galleries')) {
+            return;
+        }
+
         Schema::create('galleries', function (Blueprint $table): void {
             $table->id();
             $table->json('title');
