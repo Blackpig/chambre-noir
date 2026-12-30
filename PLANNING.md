@@ -281,7 +281,7 @@ $gallery->load(['images' => fn($q) => $q->orderBy('sort_order')]);
 
 **Active check:** `is_active` should be respected in frontend queries — inactive galleries should produce no output. Use `activeGalleries()` from the `HasGalleries` trait on the host model rather than `galleries()` for public-facing pages.
 
-The HappyCoulsonPools pattern — tabs that each load a different gallery — is a frontend concern. The data model naturally supports it: each tab references a different `gallery_id` or `gallery->slug`. No clever JS filtering needed, just different gallery IDs.
+Tabs that each load a different gallery are a frontend concern. The data model naturally supports it: each tab references a different `gallery_id` or `gallery->slug`. No clever JS filtering needed, just different gallery IDs.
 
 ---
 
@@ -309,7 +309,7 @@ Three new migrations are required — all additive, no changes to existing table
 
 ## Multi-Panel Considerations
 
-ChambreNoir Gallery is designed to work correctly in a shared Filament install where multiple panels serve different clients (e.g. Kate/Happy Kate Yoga and Chris/Happy Coulson Pools) with role-based panel access via `canAccessPanel`.
+ChambreNoir Gallery is designed to work correctly in a shared Filament install where multiple panels serve different clients with role-based panel access via `canAccessPanel`.
 
 **How it works:**
 
